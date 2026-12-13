@@ -24,6 +24,22 @@ if (!DataTable || !DataTable.versionCheck || !DataTable.versionCheck('3.1')) {
 	throw 'DataTables Responsive requires DataTables 3.1 or newer';
 }
 
+/**
+ * Get the element that has focus, looking into open shadow roots (where
+ * `document.activeElement` would give the shadow host).
+ *
+ * @returns The focused element
+ */
+function activeElement() {
+	let active = document.activeElement;
+
+	while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+		active = active.shadowRoot.activeElement;
+	}
+
+	return active;
+}
+
 export default class Responsive {
 	/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
 	 * Statics
@@ -808,9 +824,10 @@ export default class Responsive {
 			'keyup.dtr',
 			'td, th',
 			function (e: KeyboardEvent) {
-				if (document.activeElement) {
-					let activeNodeName =
-						document.activeElement.nodeName.toLowerCase();
+				let active = activeElement();
+
+				if (active) {
+					let activeNodeName = active.nodeName.toLowerCase();
 
 					if (
 						e.keyCode === 13 &&
